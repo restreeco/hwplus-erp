@@ -1440,6 +1440,7 @@ table.msgtbl .msg-empty{text-align:center;color:var(--muted-2);padding:22px 10px
         <label for="lockNew">새 비밀번호 (4~12자리)</label><input id="lockNew" type="password" inputmode="numeric" maxlength="12">
         <label for="lockNew2">새 비밀번호 확인</label><input id="lockNew2" type="password" inputmode="numeric" maxlength="12">
         <div class="msg" id="lockChgMsg"></div>
+        <div class="lock-note" style="font-size:12.5px;line-height:1.55;color:#5b6b8c;margin:6px 0 2px;text-align:left">잠금 비밀번호는 화면 잠금용입니다. 수급자 명단 암호문은 기본 비밀번호(1111) 기준 키로 잠겨 있어, 비밀번호를 바꿔도 명단은 그대로 열립니다.</div>
         <div class="row"><button type="button" class="btn sm pri" onclick="LOCK.changePw()">변경 저장</button>
           <button type="button" class="btn sm" onclick="LOCK.toggleChg(0)">닫기</button></div>
       </div>
@@ -1859,9 +1860,12 @@ const IND_BY_NO={}; IND.forEach(x=>IND_BY_NO[x.n]=x);
 /* ============================================================
    모듈 정의 · 초기 시드 (케어포 실데이터 구조 호환 / 인물은 가상)
    ============================================================ */
-const R_NAMES=['김순자','이만복','박정호','최말순','정길동','한복순','오명숙','서영수','장미란','고영철'];
+/* 수급자 명단(2026-12-23): 화성플러스 블루 면회예약 시트에서 받은 실제 35명을
+   05l-hwplus-lock.js.html 의 암호문(RES_ENC)에서 잠금 해제 시 복호화해 채운다.
+   → 빌드 시드에는 가상 수급자 이름을 두지 않는다(공개 HTML 평문 유출 방지). */
+const R_NAMES=[];
 const STAFF_NAMES=['김도현','박서연','정민수','이하늘','오세라','최지우','강민지','윤태호','한소영','문경자'];
-function resName(i){ return R_NAMES[i%R_NAMES.length]; }
+function resName(i){ return R_NAMES.length? R_NAMES[i%R_NAMES.length] : ''; }
 function stName(i){ return STAFF_NAMES[i%STAFF_NAMES.length]; }
 
 const MODULES={
@@ -2088,17 +2092,11 @@ residents:{menu:'assess',nm:'수급자 대장',desc:'케어포 수급자 목록 
     {k:'cert',l:'인정번호',t:'text',w:120},{k:'certPeriod',l:'인정기간',t:'text',w:170,hid:1},
     {k:'phone',l:'연락처',t:'text',w:110,hid:1},{k:'disease',l:'주요질환',t:'text',w:150},
     {k:'guardian',l:'보호자명',t:'text',w:70},{k:'relation',l:'관계',t:'select',o:['자녀','배우자','며느리','손자녀','형제','기타'],w:60},
-    {k:'mobile',l:'보호자 휴대폰',t:'text',w:115,hid:1}],
- sd:[['A-01','입소중','김순자','여','1935-07-14','3등급','일반(20%)','205','2026-05-04','L220260001','2025-02-27 ~ 2027-02-26','010-0000-1011','고혈압·배뇨장애','이정희','자녀','010-0000-2011'],
-     ['A-02','입소중','이만복','남','1942-03-21','2등급','일반(20%)','203','2025-11-12','L220260002','2025-10-01 ~ 2027-09-30','010-0000-1012','파킨슨·당뇨','이수진','자녀','010-0000-2012'],
-     ['A-03','입소중','박정호','남','1946-01-09','4등급','감경(6%)','201','2026-02-18','L220260003','2025-12-15 ~ 2027-12-14','010-0000-1013','뇌졸중·편마비','박미영','자녀','010-0000-2013'],
-     ['A-04','입소중','최말순','여','1934-12-09','1등급','기초(0%)','206','2024-08-22','L220260004','2025-07-01 ~ 2027-06-30','010-0000-1014','치매·욕창 병력','최은영','자녀','010-0000-2014'],
-     ['A-05','입소중','정길동','남','1943-12-01','3등급','일반(20%)','202','2026-03-11','L220260005','2025-11-01 ~ 2027-10-31','010-0000-1015','고혈압·백내장','정하늘','자녀','010-0000-2015'],
-     ['A-06','외출중','한복순','여','1937-06-30','2등급','감경(6%)','204','2025-06-03','L220260006','2025-05-20 ~ 2027-05-19','010-0000-1016','골다공증·관절염','한지민','손자녀','010-0000-2016'],
-     ['A-07','입소중','오명숙','여','1940-09-18','3등급','일반(20%)','207','2026-04-27','L220260007','2025-03-10 ~ 2027-03-09','010-0000-1017','당뇨·신장기능저하','오세훈','자녀','010-0000-2017'],
-     ['A-08','입소중','서영수','남','1948-02-14','5등급','일반(20%)','301','2026-07-06','L220260008','2026-06-01 ~ 2028-05-31','010-0000-1018','전립선·보행장애','서지안','자녀','010-0000-2018'],
-     ['A-09','입소중','장미란','여','1941-11-25','2등급','일반(20%)','302','2025-09-14','L220260009','2025-08-01 ~ 2027-07-31','010-0000-1019','치매·우울증','장민호','자녀','010-0000-2019'],
-     ['A-10','병원입원','고영철','남','1945-04-03','1등급','일반(20%)','303','2026-01-19','L220260010','2025-12-01 ~ 2027-11-30','010-0000-1020','폐렴·심부전','고유진','자녀','010-0000-2020']]},
+    {k:'mobile',l:'보호자 휴대폰',t:'text',w:115,hid:1},
+    {k:'memo',l:'참고 메모',t:'text',w:0,hid:1}],
+ /* 실제 수급자 35명은 2026-12-23 화성플러스 블루 면회예약 시트에서 추출해
+    암호문(RES_ENC)으로 들고 있고, 잠금 해제 시 복호화해 이 대장을 채운다. */
+ sd:[]},
 
 assess:{menu:'assess',nm:'통합 욕구사정',desc:'반기 1회 이상 종합 욕구사정(11개 항목) · 낙상·욕창·인지 위험도 평가',sign:true,
  f:[{k:'date',l:'사정일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
@@ -2307,16 +2305,16 @@ staff:{menu:'staff',nm:'직원 대장',desc:'직종·근무형태·자격증·�
     {k:'empDate',l:'입사일',t:'date',w:100},{k:'phone',l:'연락처',t:'text',w:110,hid:1},
     {k:'health',l:'건강검진',t:'date',w:105},{k:'msk',l:'근골격계',t:'date',w:105},
     {k:'insurance',l:'4대보험',t:'check',w:80},{k:'leaveDays',l:'연차일수',t:'num',w:70,hid:1},{k:'note',l:'비고',t:'text',w:150}],
- sd:[['S-01','김도현','1979-05-12','시설장','재직','정규직','사회복지사 1급','전체(관리)','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,15,''],
-     ['S-02','박서연','1986-03-08','사회복지사','재직','정규직','사회복지사 1급','사무실·상담실','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,15,''],
-     ['S-03','정민수','1983-11-21','간호사','재직','정규직','간호사','1층 생활실','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,15,''],
-     ['S-04','이하늘','1990-07-30','간호조무사','재직','정규직','간호조무사','1층 생활실','2022-05-09','010-0000-3004','2026-07-14','2026-08-04',1,15,''],
-     ['S-05','오세라','1975-02-14','요양보호사','재직','정규직','요양보호사','1층 생활실','2019-11-18','010-0000-3005','2026-06-30','2026-06-30',1,15,''],
-     ['S-06','최지우','1992-09-05','요양보호사','재직','정규직','요양보호사','2층 생활실','2023-01-16','010-0000-3006','2026-09-01','2026-09-01',1,15,''],
-     ['S-07','강민지','1994-12-11','요양보호사','휴직','계약직','요양보호사','2층 생활실','2023-09-04','010-0000-3007','2026-08-12','2026-08-12',1,15,'육아휴직'],
-     ['S-08','윤태호','1988-06-18','물리치료사','재직','계약직','물리치료사','3층 생활실','2024-03-11','010-0000-3008','2026-07-20','2026-07-20',1,15,''],
-     ['S-09','한소영','1991-04-23','영양사','재직','단시간','영양사','조리실·식당','2025-02-03','010-0000-3009','2026-06-25','2026-06-25',1,10,'주 20시간'],
-     ['S-10','문경자','1968-08-27','조리원','재직','계약직','조리사','조리실','2024-10-21','010-0000-3010','2026-06-25','2026-07-02',1,15,'']]},
+ sd:[['S-01','김도현','1979-05-12','시설장','재직','정규직','사회복지사 1급','전체(관리)','2019-03-04','010-0000-0000','2026-09-10','2026-09-10',1,15,''],
+     ['S-02','박서연','1986-03-08','사회복지사','재직','정규직','사회복지사 1급','사무실·상담실','2020-07-01','010-0000-0000','2026-08-21','2026-08-21',1,15,''],
+     ['S-03','정민수','1983-11-21','간호사','재직','정규직','간호사','1층 생활실','2021-02-15','010-0000-0000','2026-07-14','2026-07-14',1,15,''],
+     ['S-04','이하늘','1990-07-30','간호조무사','재직','정규직','간호조무사','1층 생활실','2022-05-09','010-0000-0000','2026-07-14','2026-08-04',1,15,''],
+     ['S-05','오세라','1975-02-14','요양보호사','재직','정규직','요양보호사','1층 생활실','2019-11-18','010-0000-0000','2026-06-30','2026-06-30',1,15,''],
+     ['S-06','최지우','1992-09-05','요양보호사','재직','정규직','요양보호사','2층 생활실','2023-01-16','010-0000-0000','2026-09-01','2026-09-01',1,15,''],
+     ['S-07','강민지','1994-12-11','요양보호사','휴직','계약직','요양보호사','2층 생활실','2023-09-04','010-0000-0000','2026-08-12','2026-08-12',1,15,'육아휴직'],
+     ['S-08','윤태호','1988-06-18','물리치료사','재직','계약직','물리치료사','3층 생활실','2024-03-11','010-0000-0000','2026-07-20','2026-07-20',1,15,''],
+     ['S-09','한소영','1991-04-23','영양사','재직','단시간','영양사','조리실·식당','2025-02-03','010-0000-0000','2026-06-25','2026-06-25',1,10,'주 20시간'],
+     ['S-10','문경자','1968-08-27','조리원','재직','계약직','조리사','조리실','2024-10-21','010-0000-0000','2026-06-25','2026-07-02',1,15,'']]},
 
 shift:{menu:'staff',nm:'근무표',desc:'기본 근무형태 4종(상근·주간·야간·퐁)으로 편성하는 근무일정과 휴가·상세신고',sign:true,
  f:[{k:'date',l:'근무일',t:'date',w:105,req:1},{k:'staff',l:'직원',t:'staff',w:80},
@@ -2354,16 +2352,16 @@ resv:{menu:'visit',nm:'면회·외출 예약',filter:'type',desc:'면회예약 �
     {k:'phone',l:'연락처',t:'text',w:110},{k:'visitors',l:'인원',t:'num',w:60},
     {k:'returnDate',l:'복귀일시',t:'text',w:120},{k:'status',l:'상태',t:'select',o:['예약','확정','외출중','복귀','완료','취소'],w:80},
     {k:'purpose',l:'목적·동행',t:'select',o:['가족방문','병원진료','외식','종교활동','기타'],w:100},{k:'note',l:'비고',t:'text',w:150}],
- sd:[[dFrom(0),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','확정','가족방문',''],
-     [dFrom(0),'10:30','면회',4,'정하늘','자녀','010-0000-2015',1,'','확정','가족방문',''],
-     [dFrom(0),'13:30','외출',1,'이수진','자녀','010-0000-2012',1,'2026-12-14 17:00','외출중','외식','외출 후 복귀'],
-     [dFrom(0),'15:00','면회',3,'최은영','자녀','010-0000-2014',3,'','예약','가족방문',''],
-     [dFrom(1),'11:00','면회',2,'박미영','자녀','010-0000-2013',2,'','확정','가족방문',''],
-     [dFrom(1),'14:00','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-15 18:00','확정','병원진료','협약병원 진료'],
-     [dFrom(2),'10:30','면회',6,'한지민','손자녀','010-0000-2016',2,'','예약','가족방문',''],
-     [dFrom(2),'16:00','외박',7,'오세훈','자녀','010-0000-2017',1,'2026-12-17 18:00','확정','가족방문',''],
-     [dAgo(1),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','완료','가족방문',''],
-     [dAgo(2),'13:30','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-12 20:00','복귀','병원진료','']]},
+ sd:[[dFrom(0),'10:30','면회',0,'이정희','자녀','010-0000-0000',2,'','확정','가족방문',''],
+     [dFrom(0),'10:30','면회',4,'정하늘','자녀','010-0000-0000',1,'','확정','가족방문',''],
+     [dFrom(0),'13:30','외출',1,'이수진','자녀','010-0000-0000',1,'2026-12-14 17:00','외출중','외식','외출 후 복귀'],
+     [dFrom(0),'15:00','면회',3,'최은영','자녀','010-0000-0000',3,'','예약','가족방문',''],
+     [dFrom(1),'11:00','면회',2,'박미영','자녀','010-0000-0000',2,'','확정','가족방문',''],
+     [dFrom(1),'14:00','병원외출',9,'고유진','자녀','010-0000-0000',2,'2026-12-15 18:00','확정','병원진료','협약병원 진료'],
+     [dFrom(2),'10:30','면회',6,'한지민','손자녀','010-0000-0000',2,'','예약','가족방문',''],
+     [dFrom(2),'16:00','외박',7,'오세훈','자녀','010-0000-0000',1,'2026-12-17 18:00','확정','가족방문',''],
+     [dAgo(1),'10:30','면회',0,'이정희','자녀','010-0000-0000',2,'','완료','가족방문',''],
+     [dAgo(2),'13:30','병원외출',9,'고유진','자녀','010-0000-0000',2,'2026-12-12 20:00','복귀','병원진료','']]},
 
 /* ---------- 수납·청구 ---------- */
 bill:{menu:'bill',nm:'월별 청구·수납',filter:'month',desc:'월별 급여비·본인부담·식사재료비·비급여와 수납 상태',sign:true,key:'bill',
@@ -2528,6 +2526,8 @@ reset(){
   this.ask('샘플 데이터로 초기화','이 브라우저에 저장된 모든 입력 내용이 지워지고 처음 샘플로 돌아갑니다.','초기화',()=>{
     try{ localStorage.removeItem(KEY); }catch(e){}
     db=buildSeed(); this.save(); this.route(); toast('샘플 데이터로 초기화했습니다');
+    /* 수급자 명단은 암호문에서 다시 불러옵니다(가상 수급자 없음) */
+    if(typeof LOCK!=='undefined' && LOCK.ensureResidents) LOCK.ensureResidents(true);
   });
 },
 backup(){
@@ -3245,6 +3245,7 @@ const RS = {
       '<div>보호자 <b>'+esc(r.guardian||'-')+' ('+esc(r.relation||'-')+')</b></div>'+
       '<div>연락처 <b>'+esc(r.mobile||r.phone||'-')+'</b></div>'+
       '<div style="grid-column:1/-1">주요질환 <b>'+esc(r.disease||'-')+'</b></div>'+
+      (r.memo?'<div style="grid-column:1/-1">참고 <b>'+esc(r.memo)+'</b></div>':'')+
       '</div>';
     h+='<div class="rc-hit">이번 달 기록 <b>'+this.sumCount(set)+'</b>건 · 화면별로 보고 「열기」를 누르면 그 어르신 기록만 걸러서 이동합니다.</div>';
     h+='<div class="rc-scroll"><table class="rc-tbl"><thead><tr><th>화면</th><th style="text-align:right">이번 달</th><th style="text-align:right">전체</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>';
@@ -8877,7 +8878,7 @@ const LOCK = {
   markUnlocked(){ try { sessionStorage.setItem(this.SKEY, '1'); } catch (_) {} },
   clearUnlocked(){ try { sessionStorage.removeItem(this.SKEY); } catch (_) {} },
 
-  boot(){ if (this.unlocked()) this.hide(); else this.show(); },
+  boot(){ if (this.unlocked()) { this.hide(); this.ensureResidents(); } else this.show(); },
 
   show(){
     const el = document.getElementById('lockScreen');
@@ -8921,6 +8922,7 @@ const LOCK = {
       this.markUnlocked();
       this.hide();
       if (typeof toast === 'function') toast('화성플러스요양원 ERP에 오신 것을 환영합니다');
+      this.ensureResidents();
     } else {
       this._fails++;
       if (inp) { try { inp.value = ''; inp.focus(); } catch (_) {} }
@@ -8955,6 +8957,39 @@ const LOCK = {
     if (!this.setPw(nw)) return this._chgMsg('브라우저 저장소에 저장하지 못했습니다.', false);
     this._chgMsg(nw === this.DEF_PW ? '기본 비밀번호(1111)로 되돌렸습니다.' : '비밀번호를 바꿨습니다. 다음 잠금부터 새 번호를 사용합니다.', true);
     ['lockCur', 'lockNew', 'lockNew2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  },
+
+  /* ---- 수급자 명단(암호문 RES_ENC) 복호화 → 이 브라우저 저장소(db.residents)에 반영 ----
+     · 잠금 해제 때 한 번만 복호화해 db.meta.resSeed='v1' 로 표시합니다.
+     · 이미 복호화된 명단이 저장되어 있으면(같은 브라우저 재방문) 다시 덮어쓰지 않습니다.
+     · 잠금 비밀번호를 바꿔도 명단 키는 기본 비밀번호(1111) 기준으로 고정입니다. */
+  async ensureResidents(force){
+    try{
+      if(typeof db === 'undefined' || !db) return false;
+      if(!force && db.meta && db.meta.resSeed === 'v1' && Array.isArray(db.residents) && db.residents.length) return true;
+      const list = await this.decryptResidents();
+      if(!Array.isArray(list) || !list.length) return false;
+      db.residents = list.map((r, i) => Object.assign({_id: 'hr' + (i + 1)}, r));
+      if(typeof dropOrphanResidentRows === 'function') dropOrphanResidentRows(db);
+      db.meta = db.meta || {}; db.meta.resSeed = 'v1';
+      if(typeof ERP !== 'undefined'){ ERP.save(); ERP.buildNav(); ERP.route(); }
+      return true;
+    }catch(err){
+      try{ console.warn('수급자 명단 복호화 실패', err); }catch(_){}
+      if(typeof toast === 'function') toast('수급자 명단을 불러오지 못했습니다 — 새로고침 후 다시 시도하세요', true);
+      return false;
+    }
+  },
+  async decryptResidents(){
+    const c = (typeof crypto !== 'undefined') ? crypto : null;
+    if(!c || !c.subtle) throw new Error('Web Crypto를 쓸 수 없습니다');
+    const b64 = s => { const bin = atob(s); const u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+    const base = await c.subtle.importKey('raw', new TextEncoder().encode(this.DEF_PW), 'PBKDF2', false, ['deriveKey']);
+    const key = await c.subtle.deriveKey({name:'PBKDF2', salt:b64(RES_ENC.salt), iterations:RES_ENC.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const buf = await c.subtle.decrypt({name:'AES-GCM', iv:b64(RES_ENC.iv), tagLength:128}, key, b64(RES_ENC.ct));
+    const arr = JSON.parse(new TextDecoder().decode(buf));
+    if(!Array.isArray(arr)) throw new Error('bad payload');
+    return arr;
   }
 };
 
@@ -8964,6 +8999,17 @@ document.addEventListener('keydown', function(e){
   if (!el || el.classList.contains('off')) return;
   if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); }
 });
+
+/* ============================================================
+   3) RES_ENC — 수급자 명단 암호문 (2026-12-23)
+   · 출처: 화성플러스 블루 면회예약 시트 GET ?action=list (읽기 전용, 총 49건)
+   · 테스트 예약 HP261219-5782 / HP261219-7840 제외 → 고유 35명
+   · 필드: 성함 · 보호자 성함/관계/연락처 · 참고 메모(추가 보호자·직원동행 등)
+           생년월일·등급·호실·성별·입소일 등 시트에 없는 값은 빈 값
+   · 암호: PBKDF2-SHA256(기본 잠금 비밀번호 1111, 150,000회) → AES-256-GCM
+   · 이 HTML에는 암호문(base64)만 있고, 잠금 해제 시 브라우저에서만 복호화합니다.
+   ============================================================ */
+const RES_ENC = {"v": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256", "iter": 150000, "salt": "AY4UcPs3p/iTZV3vB8rjQA==", "iv": "+10C5STVN9zjAnpI", "ct": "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"};
 </script>
 <script>
 /* ============================================================
@@ -9043,6 +9089,23 @@ function seedDailyCare(d){
   });
 }
 
+/* 수급자 명단이 바뀌면(2026-12-23 가상 10명 → 실제 35명) 존재하지 않는 수급자를 가리키는
+   샘플 기록을 걷어낸다 — 모듈의 수급자 필드(resident / resv.elderName) 기준. */
+function dropOrphanResidentRows(d){
+  const set=new Set((d.residents||[]).map(r=>r.name));
+  Object.keys(MODULES).forEach(id=>{
+    const m=MODULES[id];
+    if(m.key==='residents') return;
+    const f=(m.f||[]).find(x=>x.t==='resident');
+    const k=id==='resv'?'elderName':(f?f.k:null);
+    if(!k) return;
+    const arr=d.mods[id]||[];
+    const keep=arr.filter(r=>set.has(r[k]));
+    if(keep.length!==arr.length) d.mods[id]=keep;
+  });
+  return d;
+}
+
 function buildSeed(){
   const d={v:1,
     org:{name:'화성플러스요양원', capacity:99, current:86,
@@ -9074,6 +9137,8 @@ function buildSeed(){
   });
   /* 일상·요양케어 일일 기록(가상) */
   seedDailyCare(d);
+  /* 가상 수급자를 가리키는 샘플 기록 정리(실제 수급자는 잠금 해제 시 암호문에서 복호화) */
+  dropOrphanResidentRows(d);
   /* 지표 자체 판정 샘플 — 실제 평가 결과가 아닌 시연용 */
   const st={7:['P',.5],14:['N',0],16:['P',.5],20:['',0],23:['Y',1],26:['P',.75],29:['P',.75],30:['P',.5],
             33:['',0],36:['X',0],38:['N',0],41:['P',.75],42:['P',.5],45:['Y',1],8:['P',.75],12:['Y',1]};
@@ -9787,7 +9852,8 @@ function vHome(){
     '• 입력한 모든 내용은 <b style="color:var(--ink)">이 브라우저의 localStorage</b>에 자동 저장됩니다. 다른 PC·브라우저로 옮길 때는 왼쪽 아래 <b style="color:var(--ink)">백업</b>으로 JSON을 내려받아 <b style="color:var(--ink)">복원</b>하세요.<br>'+
     '• 공단 전송·희망이음·CMS·PG·문자 대행·케어포 연동은 넣지 않았습니다. 내부 기록·집계·출력만 동작합니다.<br>'+
     '• A4 인쇄는 맑은 고딕으로 출력되며, 브라우저 인쇄 창에서 <b style="color:var(--ink)">PDF로 저장</b>하면 보관용 파일이 됩니다.<br>'+
-    '• 초기 샘플의 수급자·직원 이름은 모두 가상 인물이며, 케어포 수급자 목록과 같은 항목 구조를 사용합니다.</div></div>';
+    '• 수급자 명단 35명은 화성플러스 블루 면회예약 시트에서 받은 실제 어르신이며, 공개 HTML에는 암호문(AES-256-GCM)으로만 보관되고 잠금 해제 시 이 브라우저에서 복호화됩니다. 시트에 없던 생년월일·등급·호실 등은 빈 칸입니다.<br>'+
+    '• 직원 10명과 평가·운영 기록 샘플은 아직 가상 데이터입니다.</div></div>';
   return html;
 }
 
