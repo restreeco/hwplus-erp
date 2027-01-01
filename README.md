@@ -863,3 +863,8 @@ eval2025 v1.17(법률리스크 점검, `restreeco/restree-reservation` `0b31e38`
 - **1-2 기초평가**: 송현모 갱신(12-31 재평가, 낙상 20·욕창 13·인지 0점) — result 송현모 급여결과평가 1건 추가(83→**84**), careplan 송현모 계획기간/변경 갱신(26.12.31~27.12.30).
 - **변동 없음**: 직원 60 동일 · 체중 12월 78/78(신규 측정 0). (목욕·회의록·상담·연간현황은 이번 회차 대조 생략.)
 - **빌드·검증**: `python3 update_payload_v9.py` → `python3 build_v119.py` → `test_v119.py` **72/72**, `verify_seed_v119.py` **34/34**, `test_hrm_nhis_hwplus.py` **94/94**, 평문 0건. `2,747,220B` · MD5 `deba58bbe82e7abb03a457872d49d7b8`.
+
+## 2027-01-01 — 공단연동 대체휴일 출력 기본값 52 → 빈 행(blank) 변경
+- **배경**: 케어포 2026-12 실제 공단연동 엑셀과 `bibong-erp v1.48` 43,968셀 대조 결과 ERP 기본값 `52` 출력으로 38행(114셀) 불일치 → 케어포 12월 양식처럼 기본은 **빈 근무행**이 맞음.
+- **코드**: `05j-gongdan24.js.html` `gd24AltMode()` — `gd24AltHoliday==='52'`일 때만 `'52'`, 그 외에는 `'blank'`(기본 빈 근무행). `05t-hrm-annual.js.html` `HRM.migrate()` — 새 `meta.gd24AltDefault='blank'` 1회 이행으로 기존 저장본의 `'52'`를 `'blank'`로 전환(이후 UI 토글 선택 유지). `05e-shift-visit.js.html` 토글 버튼 라벨도 기본 `빈 행` 표시. UI 토글(`GD24.toggleAlt()`)로 언제든 `52` 코드 행 출력 가능. 선연차·수동 `leaveDays`·`hireDate` 로직 무변경.
+- **검증**: `test_hrm_nhis_hwplus.py` **95/95**(기본 빈 행·토글 52 코드행 8시간·복귀 blank), `test_v119.py` **72/72**(평문 유출 0건 포함), `verify_seed_v119.py` **34/34**. `2,747,940B` · MD5 `601cfb32c71dd9e312dcc244cb3d6a37`.
