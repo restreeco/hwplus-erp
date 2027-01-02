@@ -1,0 +1,31 @@
+{
+  "name": "화성플러스요양원 ERP",
+  "short_name": "화성플러스 ERP",
+  "description": "화성플러스요양원 ERP — 암호화 로그인 게이트로 보호되는 요양원 ERP",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0A6A9C",
+  "background_color": "#F8FAFC",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
