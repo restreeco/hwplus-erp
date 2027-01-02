@@ -1,0 +1,3 @@
+# 화성플러스요양원 ERP (hwplus-erp) — 검색엔진·아카이브 수집 차단
+User-agent: *
+Disallow: /
